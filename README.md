@@ -55,8 +55,10 @@ RAM), sin GPU y sin enviar imágenes a ningún servicio externo.
 | Pipeline foto → LaTeX (preprocesado + motor + limpieza) | ✅ |
 | CLI (`foto-latex`) | ✅ |
 | Web local (FastAPI + página estática) | ✅ |
-| Evaluación sintética (CER, coincidencia exacta, latencia) | ✅ |
-| Evaluación con fotos reales de cuaderno | ⏳ |
+| Evaluación sintética (CER, equivalencia simbólica, latencia) | ✅ |
+| Comparación pix2tex / Texify / VLM pequeño | ✅ (sintético) |
+| Perfil 8 GB / 4 núcleos (cgroup) | ✅ |
+| Evaluación con fotos reales de cuaderno | ⏳ protocolo listo |
 | Ajuste fino / comparación con LLM multimodal pequeño | ⏳ |
 
 ## 🔎 Cómo funciona
@@ -167,13 +169,18 @@ make eval                                   # informe en results/eval-ultimo.jso
 foto-latex eval data/samples/manifest.jsonl --limit 4 --max-cer 0.2
 ```
 
-Métricas: **CER** (distancia de edición normalizada), **coincidencia exacta** y latencia
-por imagen. La normalización ignora diferencias cosméticas (`\left`, `\dfrac`, espacios).
-El objetivo del proyecto es **≥ 90 % de expresiones legibles correctas** en el conjunto
-real del curso, tal como se plantea en la propuesta del tutor multimodal.
+Métricas: **CER** (distancia de edición normalizada), **coincidencia exacta**,
+**equivalencia simbólica** con SymPy (¿cambió el significado?) y latencia por imagen.
+La normalización ignora diferencias cosméticas (`\left`, `\dfrac`, espacios); la
+equivalencia solo cuenta las muestras que ambos lados pueden interpretar. El objetivo del
+proyecto es **≥ 90 % de expresiones legibles correctas** en el conjunto real del curso,
+tal como se plantea en la propuesta del tutor multimodal.
 
-> La evaluación sintética comprueba que el pipeline funciona y que las métricas son
-> estables; **no sustituye** una evaluación con fotos reales de estudiantes.
+```bash
+make bench     # latencia + RSS pico contra un presupuesto de 8 GB
+make bench-8gb # perfil 8 GB / 4 núcleos con systemd (Linux)
+make compare   # tabla comparativa de los motores ya ejecutados
+```
 
 ### Resultado de referencia (local, sin GPU)
 
@@ -185,12 +192,35 @@ CPU de 12 hilos y 14 GB de RAM (sin GPU):
 | CER medio | **0.089** |
 | CER mediano | 0.076 |
 | Coincidencia exacta | 25 % |
-| Latencia media | 0.36 s/imagen |
-| Primera imagen (carga de pesos) | ~3 s |
+| Equivalencia simbólica | **75 %** (12 de 16 interpretables) |
+| Latencia media (12 hilos) | 0.36 s/imagen |
+| Latencia media (perfil 8 GB / 4 núcleos) | 3.13 s/imagen |
+| Primera imagen (carga de pesos) | ~3 s (7.4 s en el perfil restringido) |
 
-La mayoría del error son confusiones de caja o estilo (`x` leída como `X`,
+La mayoría del error de pix2tex son confusiones de caja o estilo (`x` leída como `X`,
 `\frac{1}{2}` envuelto en `\textstyle`), no fórmulas inventadas. Es una línea base
 para comparar motores, no un resultado publicable.
+
+### Comparación de motores (sintético)
+
+Medición bajo un perfil de **4 núcleos y 8 GB de RAM** (cgroup v2), 16 imágenes
+sintéticas; detalle y comandos en [`docs/comparacion-motores.md`](docs/comparacion-motores.md).
+
+| Motor | CER | Equivalentes | Latencia en caliente | RSS pico |
+|-------|-----|--------------|----------------------|----------|
+| **pix2tex** (por defecto) | 0.09 | 75 % | 3.1 s | 0.6 GB |
+| **Texify** | 0.01 | 100 % | 9.5 s | 2.2 GB |
+| **SmolVLM-500M** (LLM general) | 0.00 | 100 % | 74.5 s | 3.6 GB |
+
+Lectura honesta: en fórmulas **renderizadas y limpias** el VLM pequeño acierta más que
+pix2tex, pero tarda ~24× más y consume ~6× más memoria. Texify es el mejor equilibrio
+precisión/velocidad si se acepta su peso. **Nada de esto mide letra manuscrita real**:
+por eso el siguiente paso es el protocolo de fotos reales.
+
+> La evaluación sintética comprueba que el pipeline funciona y que las métricas son
+> estables; **no sustituye** una evaluación con fotos reales de estudiantes. El
+> protocolo, el consentimiento y el importador están en
+> [`docs/protocolo-fotos-reales.md`](docs/protocolo-fotos-reales.md).
 
 ## 🛠️ Stack tecnológico
 
@@ -222,7 +252,7 @@ foto-latex/
 │   └── web/                 # FastAPI + interfaz estática
 ├── tests/                   # pytest (AAA), sin descargar modelos
 ├── data/                    # muestras sintéticas (raw/processed fuera de Git)
-├── docs/                    # ADR del motor OCR y notas
+├── docs/                    # ADR, protocolo de fotos reales y comparación de motores
 ├── notebooks/               # exploración; el código vive en src/
 ├── figures/                 # figuras finales generadas por código
 ├── scripts/                 # generación de muestras y utilidades
@@ -237,8 +267,9 @@ foto-latex/
   página completa se lee mal (para eso está Texify, no el modo por defecto).
 - **Revisión humana obligatoria.** El OCR confunde `1`/`l`, signos y subíndices. La web
   lo recuerda y la evaluación mide el error; nunca se debe publicar sin revisar.
-- **Fotos reales.** Las condiciones de iluminación, sombras y perspectiva degradan el
-  resultado; por eso el pipeline endereza y normaliza, y por eso falta la evaluación real.
+- **Fotos reales pendientes.** Las condiciones de iluminación, sombras y perspectiva
+  degradan el resultado; el pipeline endereza y normaliza, pero falta la evaluación con
+  cuadernos reales. El protocolo y el importador ya están listos y son el siguiente paso.
 - **Privacidad.** En modo local, las imágenes no salen del equipo. Si se despliega en un
   servidor institucional, hay que definir retención y consentimiento antes de usarlo con
   estudiantes (ver la propuesta del tutor multimodal).

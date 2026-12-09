@@ -56,7 +56,10 @@ make setup-model # descarga los pesos de pix2tex (~300 MB)
 make samples   # genera imágenes sintéticas en data/samples/
 make web       # interfaz web local en http://127.0.0.1:8000
 make read IMG=ruta/foto.jpg
-make eval      # CER + coincidencia exacta sobre el manifiesto sintético
+make eval      # CER + equivalencia + latencia sobre el manifiesto
+make bench     # latencia y RSS pico contra un presupuesto de 8 GB
+make compare   # tabla comparativa pix2tex / texify / vlm
+make import-photos PHOTOS_SRC=... PHOTOS_CSV=...
 make notebooks # kernel de Jupyter del proyecto
 ```
 
@@ -73,6 +76,10 @@ make notebooks # kernel de Jupyter del proyecto
 - Los tests de CI usan el motor `fake`; nunca descargan modelos.
 - La web no usa CDN ni telemetría: todo estático y local.
 - Datos sintéticos deterministas con `scripts/make_sample_images.py`.
+- La comparación de motores se hace con `scripts/predict_manifest.py` (un entorno por
+  motor si hay conflictos de dependencias) y `scripts/compare_engines.py`.
+- Texify vive en un entorno aislado porque `pix2tex` fija `timm==0.5.4`; no lo agregues
+  al entorno principal.
 
 ---
 

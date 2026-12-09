@@ -35,6 +35,27 @@ La evaluación de este repositorio (`make eval`) es la que debe confirmarlas.
 3. **Nougat** no se implementa: el coste en CPU no es compatible con el caso de uso.
 4. El paquete base (CLI, web, métricas) **no depende de torch**; el motor se instala
    como extra. Así la CI y el desarrollo de la lógica no descargan gigabytes.
+5. El VLM pequeño (SmolVLM-500M por defecto) entra como motor `vlm` **solo para
+   comparar**; no se usa en el flujo normal.
+6. Texify y el VLM se ejecutan en un entorno aislado (`tools/compare/`) porque
+   `pix2tex` fija `timm==0.5.4` y transformers moderno exige `timm>=0.9`.
+
+## Medición local (2026-12-09)
+
+Perfil restringido: 4 núcleos lógicos y 8 GB de RAM (cgroup v2), sin GPU. Manifiesto
+sintético de 16 imágenes. Detalle en [`comparacion-motores.md`](comparacion-motores.md).
+
+| Motor | CER | Equivalentes | Latencia en caliente | RSS pico |
+|-------|-----|--------------|----------------------|----------|
+| pix2tex 0.1.4 | 0.09 | 75 % | 3.1 s | 0.6 GB |
+| texify 0.2.1 | 0.01 | 100 % | 9.5 s | 2.2 GB |
+| SmolVLM-500M-Instruct | 0.00 | 100 % | 74.5 s | 3.6 GB |
+
+La conclusión práctica: los tres caben en 8 GB, pero solo pix2tex deja margen cómodo
+para el sistema y la web. En este conjunto **sintético** el VLM pequeño fue el más
+preciso, a costa de 24× la latencia y 6× la memoria; Texify ofreció el mejor equilibrio.
+Ninguno de estos números mide letra manuscrita real: pix2tex sigue siendo el
+predeterminado por latencia y memoria, a la espera de la evaluación con cuadernos.
 
 ## Consecuencias
 
@@ -57,3 +78,9 @@ Ejecutar `make samples && make eval` en el equipo objetivo y mirar:
 
 Se reconsidera Texify si pix2tex queda por debajo del objetivo de lectura (≥90 % de
 expresiones legibles correctas en el conjunto real del curso) y hay GPU disponible.
+
+```bash
+make samples
+make bench                 # pix2tex: latencia y RSS
+make compare               # tabla con las predicciones disponibles
+```

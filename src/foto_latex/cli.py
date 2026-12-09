@@ -158,7 +158,9 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         f"Muestras: {summary['n_ok']}/{summary['n']} · "
         f"CER medio: {_fmt(summary['mean_cer'])} · "
         f"CER mediana: {_fmt(summary['median_cer'])} · "
-        f"Exactas: {_fmt(summary['exact_match_rate'])}"
+        f"Exactas: {_fmt(summary['exact_match_rate'])} · "
+        f"Equivalentes: {_fmt(summary['equivalent_rate'])} "
+        f"({summary['n_equivalent']} comparables)"
     )
 
     failed = [item for item in cast(list[dict[str, object]], report["items"]) if item.get("error")]

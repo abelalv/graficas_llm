@@ -59,3 +59,20 @@ def test_summarize_without_valid_rows() -> None:
     # Assert
     assert summary["n_ok"] == 0
     assert summary["mean_cer"] is None
+
+
+def test_summarize_counts_symbolic_equivalence() -> None:
+    # Arrange
+    rows = [
+        {"cer": 0.1, "exact": False, "equivalent": True},
+        {"cer": 0.2, "exact": False, "equivalent": False},
+        {"cer": 0.0, "exact": True, "equivalent": True},
+        {"cer": None, "exact": False, "equivalent": None},
+    ]
+
+    # Act
+    summary = summarize(rows)
+
+    # Assert
+    assert summary["n_equivalent"] == 3
+    assert summary["equivalent_rate"] == pytest.approx(0.6667)

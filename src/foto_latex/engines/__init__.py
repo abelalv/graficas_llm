@@ -10,6 +10,7 @@ from foto_latex.engines.base import EngineInfo, LatexEngine, Prediction
 from foto_latex.engines.fake import FakeEngine
 from foto_latex.engines.pix2tex_engine import Pix2TexEngine
 from foto_latex.engines.texify_engine import TexifyEngine
+from foto_latex.engines.vlm import VlmEngine
 from foto_latex.errors import UnknownEngineError
 
 __all__ = [
@@ -18,6 +19,7 @@ __all__ = [
     "FakeEngine",
     "LatexEngine",
     "Prediction",
+    "VlmEngine",
     "describe_engines",
     "get_engine",
 ]
@@ -27,12 +29,14 @@ DEFAULT_ENGINE = "pix2tex"
 _FACTORIES: dict[str, type] = {
     "pix2tex": Pix2TexEngine,
     "texify": TexifyEngine,
+    "vlm": VlmEngine,
     "fake": FakeEngine,
 }
 
 _INFOS: dict[str, EngineInfo] = {
     "pix2tex": Pix2TexEngine.info,
     "texify": TexifyEngine.info,
+    "vlm": VlmEngine.info,
     "fake": FakeEngine.info,
 }
 
@@ -47,13 +51,13 @@ _PLANNED: dict[str, str] = {
 
 def engine_names(*, include_fake: bool = False) -> list[str]:
     """Nombres de motores implementados, en orden estable."""
-    names = ["pix2tex", "texify"]
+    names = ["pix2tex", "texify", "vlm"]
     if include_fake:
         names.append("fake")
     return names
 
 
-def get_engine(name: str | None = None) -> LatexEngine:
+def get_engine(name: str | None = None, **kwargs: object) -> LatexEngine:
     """Crea un motor por nombre. No carga los pesos (eso ocurre en ``load()``).
 
     Raises:
@@ -69,7 +73,7 @@ def get_engine(name: str | None = None) -> LatexEngine:
         if detail:
             error.args = (f"{error.args[0]} {detail}",)
         raise error
-    return factory()
+    return factory(**kwargs)
 
 
 def describe_engines(*, include_fake: bool = False) -> list[dict[str, object]]:

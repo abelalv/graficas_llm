@@ -17,10 +17,12 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "antlr4-python3-runtime>=4.11,<4.12",
     "fastapi>=0.115",
     "numpy>=1.26",
     "pillow>=10.4",
     "python-multipart>=0.0.9",
+    "sympy>=1.13",
     "uvicorn[standard]>=0.30",
 ]
 
@@ -28,7 +30,14 @@ dependencies = [
 # Motor por defecto: especializado en fórmulas, viable en CPU.
 pix2tex = ["pix2tex>=0.1.4"]
 # Alternativa más pesada (documentos completos); requiere GPU para ser cómoda.
-texify = ["texify>=0.2.0"]
+texify = [
+    "texify>=0.2.0",
+    "transformers>=4.45,<4.50",
+]
+vlm = [
+    "torch>=2.2",
+    "transformers>=4.45,<4.50",
+]
 
 [project.scripts]
 foto-latex = "foto_latex.cli:main"
@@ -55,6 +64,10 @@ notebooks = [
     "ipykernel>=6.29",
     "nbstripout>=0.7",
 ]
+
+[tool.uv]
+# El índice CPU no publica torchvision para torch 2.15; fijar el par compatible.
+constraint-dependencies = ["torch==2.14.1", "torchvision==0.29.1"]
 
 [tool.uv.sources]
 # Ruedas CPU de PyTorch: evita descargar ~2 GB de librerías CUDA en equipos sin GPU.

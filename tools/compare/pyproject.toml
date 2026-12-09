@@ -1,0 +1,27 @@
+[project]
+name = "foto-latex-compare"
+version = "0.1.0"
+description = "Entorno aislado para comparar Texify y un VLM pequeño con Foto LaTeX."
+requires-python = ">=3.13"
+dependencies = [
+    "foto-latex",
+    "texify==0.2.1",
+    "transformers>=4.45,<4.50",
+    "timm>=0.9",
+    "torch",
+    "torchvision",
+    "pillow<11",
+]
+
+[tool.uv]
+constraint-dependencies = ["torch==2.14.1", "torchvision==0.29.1"]
+
+[tool.uv.sources]
+foto-latex = { path = "../..", editable = true }
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

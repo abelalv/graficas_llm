@@ -47,6 +47,10 @@ nube: la versión de referencia corre en el equipo del usuario.
 - Registro de motores con `pix2tex` como predeterminado y `texify` como extra.
 - Evaluación reproducible con CER, coincidencia exacta y latencia sobre un manifiesto
   sintético versionado.
+- Equivalencia simbólica con SymPy para distinguir errores de formato de errores de
+  significado.
+- Comparación de motores (pix2tex, Texify, VLM pequeño) sobre el mismo manifiesto.
+- Protocolo y herramienta de importación para fotos reales con consentimiento.
 - Documentación de límites, privacidad y decisión de hardware.
 
 ### Fuera del alcance (por ahora)
@@ -71,9 +75,12 @@ nube: la versión de referencia corre en el equipo del usuario.
 | **Pre-commit** | [pre-commit](https://pre-commit.com) |
 | **CI/CD** | [GitHub Actions](.github/workflows/ci.yml) |
 | **OCR de fórmulas** | [`pix2tex` / LaTeX-OCR](https://github.com/lukas-blecher/LaTeX-OCR) (extra `pix2tex`), `texify` (extra `texify`) |
+| **Línea base VLM** | `transformers` + un modelo tipo SmolVLM/Qwen-VL (extra `vlm`); solo comparación |
+| **Verificación simbólica** | [SymPy](https://www.sympy.org/) + `antlr4-python3-runtime` (equivalencia LaTeX) |
 | **Imágenes** | Pillow, NumPy; OpenCV opcional para enderezar (`pix2tex` lo instala) |
 | **Web local** | FastAPI + Uvicorn + HTML/CSS/JS estático (sin CDN) |
 | **PyTorch** | Ruedas **CPU** desde el índice `pytorch-cpu` (evita ~2 GB de CUDA) |
+| **Entorno de comparación** | `tools/compare/` (Texify + VLM) aislado del entorno principal |
 | **Notebooks** | Jupyter (`ipykernel`, grupo `notebooks`) + [`nbstripout`](https://github.com/kynan/nbstripout) |
 | **Diagramas de arquitectura** | Mermaid en el README; [Archify](https://github.com/tt-a1i/archify) opcional en `docs/` |
 | **Dependencias automáticas** | [Dependabot](.github/dependabot.yml) |
@@ -93,15 +100,20 @@ foto-latex/
 │   ├── pipeline.py          # orquestación foto → LaTeX
 │   ├── preprocess.py        # EXIF, enderezado, contraste, tamaño
 │   ├── postprocess.py       # limpieza, validación, formato
-│   ├── engines/             # protocolo, pix2tex, texify, fake
-│   ├── evaluation/          # manifiestos, métricas, runner
+│   ├── engines/             # protocolo, pix2tex, texify, vlm, fake
+│   ├── evaluation/          # manifiestos, métricas, equivalencia SymPy, runner
 │   └── web/                 # FastAPI + static/index.html
 ├── tests/                   # pruebas (pytest)
 ├── docs/                    # ADRs y documentación
 ├── notebooks/               # exploración (salidas limpiadas con nbstripout)
 ├── data/                    # datos locales; samples sintéticos regenerables
 ├── figures/                 # figuras finales generadas por código
-├── scripts/                 # make_sample_images.py y utilidades
+├── scripts/                 # muestras, comparación de motores, importación de fotos
+├── tools/compare/           # entorno aislado para Texify y el VLM (uv)
+├── docs/
+│   ├── adr/                 # decisiones (ADR-0001: motor OCR)
+│   ├── protocolo-fotos-reales.md
+│   └── comparacion-motores.md
 ├── .github/                 # gobernanza (PR/issue templates, CI, Dependabot, labels)
 ├── .opencode/rules/         # reglas para agentes (tgrep)
 ├── AGENTS.md                # contexto para agentes LLM
@@ -206,16 +218,21 @@ git push
 | 2026-12-09 | Web local con FastAPI + HTML estático (sin CDN) | Interfaz útil para clase/demo sin comprometer privacidad ni conexión |
 | 2026-12-09 | Métrica principal: **CER** + coincidencia exacta + latencia | Las fórmulas son cortas; la equivalencia exacta sola es demasiado estricta |
 | 2026-12-09 | Fijar `torch.manual_seed(0)` antes de cada inferencia de pix2tex | El modelo muestrea con temperatura; sin semilla la misma foto no es reproducible |
+| 2026-12-09 | Añadir equivalencia simbólica con SymPy como métrica | El CER penaliza diferencias de formato que no cambian la matemática |
+| 2026-12-09 | VLM pequeño como motor `vlm` solo para comparación | Mide la hipótesis "un LLM general pequeño lee peor que un OCR especializado" |
+| 2026-12-09 | Texify se compara en un entorno aislado | `pix2tex` fija `timm==0.5.4` y choca con el `timm` que exige transformers moderno |
+| 2026-12-09 | Mantener pix2tex como predeterminado tras la comparación | En sintético el VLM fue más preciso, pero 74 s/imagen y 3.6 GB; falta medir letra real |
 
 ## 10. Notas y tareas pendientes
 
 - [x] Completar las secciones marcadas de este documento.
 - [x] Implementar pipeline, CLI, web local y evaluación sintética.
 - [x] Fijar el motor por defecto y documentar la decisión (ADR-0001).
+- [x] Añadir equivalencia simbólica (SymPy) y comparar motores en sintético.
+- [x] Dejar protocolo + importador para fotos reales y medición en 8 GB.
 - [ ] Evaluar con fotos reales de cuaderno (al menos 100 muestras, con consentimiento).
 - [ ] Medir RAM y latencia en el equipo objetivo (8 GB y 16 GB) y registrar el método.
-- [ ] Comparar pix2tex contra Texify y un LLM multimodal pequeño con el mismo manifiesto.
-- [ ] Añadir equivalencia simbólica (SymPy) además de CER.
+- [ ] Repetir la comparación con fotos reales, no solo sintéticas.
 - [ ] Definir política de retención de fotos si se despliega en servidor institucional.
 - [ ] Configurar el remoto y proteger `main`.
 

@@ -6,10 +6,14 @@ SHELL := /bin/bash
 
 MANIFEST ?= data/samples/manifest.jsonl
 IMG ?=
+PHOTOS_SRC ?= data/raw/fotos-origen
+PHOTOS_CSV ?= data/raw/etiquetas.csv
+BENCH_LIMIT ?= 4
 
 .DEFAULT_GOAL := help
 .PHONY: help install install-core dev pre-commit-install pre-commit lint format \
-	format-check typecheck test check build notebooks clean setup-model samples web read eval
+	format-check typecheck test check build notebooks clean setup-model samples web read eval \
+	bench bench-8gb compare import-photos
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -60,6 +64,24 @@ read: ## Convierte una foto: make read IMG=ruta/foto.jpg
 
 eval: ## Evalúa el manifiesto sintético: make eval [MANIFEST=...]
 	uv run foto-latex eval "$(MANIFEST)" --out results/eval-ultimo.json
+
+bench: ## Mide latencia y RSS pico del motor por defecto (presupuesto 8 GB)
+	uv run python scripts/predict_manifest.py "$(MANIFEST)" --engine pix2tex \
+		--memory-budget-mb 8192 --out results/bench-pix2tex.json
+
+bench-8gb: ## Perfil 8 GB / 4 núcleos con systemd (Linux); escribe results/bench-*.json
+	systemd-run --user --scope -p MemoryMax=8G -p CPUQuota=400% -- \
+		uv run python scripts/predict_manifest.py "$(MANIFEST)" --engine pix2tex \
+		--limit $(BENCH_LIMIT) --memory-budget-mb 8192 --out results/bench-pix2tex.json
+
+compare: ## Compara las predicciones y escribe docs/comparacion-motores.md
+	uv run python scripts/compare_engines.py \
+		results/pred-pix2tex.json results/pred-texify.json results/pred-vlm.json \
+		--manifest "$(MANIFEST)" --out docs/comparacion-motores.md \
+		--timing results/bench-pix2tex.json results/bench-texify.json results/bench-vlm.json
+
+import-photos: ## Importa fotos reales: make import-photos PHOTOS_SRC=... PHOTOS_CSV=...
+	uv run python scripts/import_photos.py --src "$(PHOTOS_SRC)" --annotations "$(PHOTOS_CSV)"
 
 build: ## Construye el paquete (sdist + wheel)
 	uv build

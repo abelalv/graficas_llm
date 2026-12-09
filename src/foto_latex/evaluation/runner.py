@@ -13,6 +13,7 @@ from foto_latex import __version__
 from foto_latex.config import Settings
 from foto_latex.errors import FotoLatexError
 from foto_latex.evaluation.dataset import EvalItem, load_manifest
+from foto_latex.evaluation.equivalence import are_equivalent
 from foto_latex.evaluation.metrics import character_error_rate, exact_match, summarize
 from foto_latex.pipeline import ImageToLatex
 from foto_latex.postprocess import normalize_for_comparison
@@ -68,6 +69,7 @@ def _evaluate_item(pipeline: ImageToLatex, item: EvalItem) -> dict[str, object]:
             "hypothesis": "",
             "cer": None,
             "exact": False,
+            "equivalent": None,
             "elapsed_s": None,
             "warnings": [],
             "error": str(exc),
@@ -81,6 +83,7 @@ def _evaluate_item(pipeline: ImageToLatex, item: EvalItem) -> dict[str, object]:
         "hypothesis": hypothesis,
         "cer": round(character_error_rate(reference, hypothesis), 4),
         "exact": exact_match(reference, hypothesis),
+        "equivalent": are_equivalent(item.latex, conversion.latex),
         "elapsed_s": round(conversion.elapsed_s, 3),
         "warnings": list(conversion.warnings),
         "error": None,

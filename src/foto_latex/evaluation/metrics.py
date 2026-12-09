@@ -42,20 +42,27 @@ def summarize(rows: Iterable[Mapping[str, object]]) -> dict[str, float | int | N
     """Agrega una lista de resultados con ``cer`` (float) y ``exact`` (bool)."""
     rows = list(rows)
     valid = [row for row in rows if isinstance(row.get("cer"), float | int)]
+    equivalent = [row["equivalent"] for row in rows if isinstance(row.get("equivalent"), bool)]
     if not valid:
         return {
             "n": len(rows),
             "n_ok": 0,
+            "n_equivalent": len(equivalent),
             "mean_cer": None,
             "median_cer": None,
             "exact_match_rate": None,
+            "equivalent_rate": None,
         }
     cers = [cast(float, row["cer"]) for row in valid]
     exact = [bool(row.get("exact")) for row in valid]
     return {
         "n": len(rows),
         "n_ok": len(valid),
+        "n_equivalent": len(equivalent),
         "mean_cer": round(statistics.fmean(cers), 4),
         "median_cer": round(statistics.median(cers), 4),
         "exact_match_rate": round(sum(exact) / len(exact), 4),
+        "equivalent_rate": round(sum(1 for value in equivalent if value) / len(equivalent), 4)
+        if equivalent
+        else None,
     }
