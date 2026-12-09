@@ -10,7 +10,7 @@ body:
 
         Describe el **problema** antes que la solución: entender el "para qué" ayuda a
         diseñar la mejor implementación. Revisa
-        [`CONSTITUTION.md`](https://github.com/aalvarezb/foto-latex/blob/main/CONSTITUTION.md) para alinear la
+        [`CONSTITUTION.md`](https://github.com/abelalv/graficas_llm/blob/main/CONSTITUTION.md) para alinear la
         propuesta con la arquitectura y el alcance del proyecto.
 
   - type: textarea

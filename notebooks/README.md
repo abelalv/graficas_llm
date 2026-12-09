@@ -26,7 +26,7 @@ Colab trae su propio Python y PyTorch/JAX con CUDA; **no** reemplaces ese entorn
 
 ```python
 # Celda 1 — clonar e instalar el paquete del proyecto (sin tocar torch/jax de Colab)
-!git clone https://github.com/aalvarezb/foto-latex.git
+!git clone https://github.com/abelalv/graficas_llm.git
 %cd foto-latex
 !pip install -q -e . --no-deps
 ```

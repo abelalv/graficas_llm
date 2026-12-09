@@ -9,7 +9,7 @@ body:
         ¡Gracias por tomarte el tiempo de reportar un bug! 🙌
 
         Antes de continuar, revisa que no exista un issue similar abierto y consulta
-        [`CONSTITUTION.md`](https://github.com/aalvarezb/foto-latex/blob/main/CONSTITUTION.md).
+        [`CONSTITUTION.md`](https://github.com/abelalv/graficas_llm/blob/main/CONSTITUTION.md).
 
   - type: textarea
     id: descripcion

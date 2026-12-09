@@ -17,7 +17,7 @@
 |-------|-------|
 | **Nombre** | Foto LaTeX |
 | **Descripción** | Prototipo local foto → LaTeX con OCR especializado en fórmulas, pensado para computadores de pocos recursos. |
-| **Repositorio** | https://github.com/aalvarezb/foto-latex |
+| **Repositorio** | https://github.com/abelalv/graficas_llm |
 | **Autoría** | Abel Alvarez Bustos — aalvarezb@unal.edu.co |
 | **Licencia** | MIT |
 | **Rama principal** | `main` |
@@ -178,7 +178,7 @@ foto-latex/
 
 ## 7. Repositorio y Git
 
-- **Remoto (SSH):** `git@github.com:aalvarezb/foto-latex.git`
+- **Remoto (SSH):** `git@github.com:abelalv/graficas_llm.git`
 - **Rama principal:** `main`
 - **Estrategia de ramas:** `feat/...`, `fix/...`, `docs/...`, `refactor/...`, `test/...`, `chore/...`; integración vía Pull Request.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) —

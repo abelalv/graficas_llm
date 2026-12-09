@@ -43,9 +43,9 @@ vlm = [
 foto-latex = "foto_latex.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/aalvarezb/foto-latex"
-Repository = "https://github.com/aalvarezb/foto-latex"
-Issues = "https://github.com/aalvarezb/foto-latex/issues"
+Homepage = "https://github.com/abelalv/graficas_llm"
+Repository = "https://github.com/abelalv/graficas_llm"
+Issues = "https://github.com/abelalv/graficas_llm/issues"
 
 [build-system]
 requires = ["uv_build>=0.12.2,<0.13.0"]

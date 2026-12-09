@@ -37,7 +37,7 @@ La documentación central del proyecto vive en [`CONSTITUTION.md`](./CONSTITUTIO
 ## ⚙️ Configuración del entorno
 
 ```bash
-git clone git@github.com:aalvarezb/foto-latex.git
+git clone git@github.com:abelalv/graficas_llm.git
 cd foto-latex
 
 uv sync

@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue.svg)](https://www.python.org/downloads/)
-[![CI](https://github.com/aalvarezb/foto-latex/actions/workflows/ci.yml/badge.svg)](https://github.com/aalvarezb/foto-latex/actions/workflows/ci.yml)
+[![CI](https://github.com/abelalv/graficas_llm/actions/workflows/ci.yml/badge.svg)](https://github.com/abelalv/graficas_llm/actions/workflows/ci.yml)
 [![Managed with uv](https://img.shields.io/badge/managed%20with-uv-de5fe9.svg)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=precommit&logoColor=white)](./.pre-commit-config.yaml)
@@ -92,7 +92,7 @@ flowchart LR
 ### Instalación
 
 ```bash
-git clone git@github.com:aalvarezb/foto-latex.git
+git clone git@github.com:abelalv/graficas_llm.git
 cd foto-latex
 
 make dev          # uv sync --extra pix2tex --group dev + hooks de pre-commit
