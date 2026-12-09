@@ -1,0 +1,16 @@
+{"id": "lineal-limpia", "image": "lineal-limpia.png", "latex": "\\frac{1}{2}x^{2} + 3x - 5 = 0", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: limpia"}
+{"id": "lineal-rotada", "image": "lineal-rotada.png", "latex": "\\frac{1}{2}x^{2} + 3x - 5 = 0", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: rotada"}
+{"id": "lineal-bajo_contraste", "image": "lineal-bajo_contraste.png", "latex": "\\frac{1}{2}x^{2} + 3x - 5 = 0", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: bajo_contraste"}
+{"id": "lineal-borrosa", "image": "lineal-borrosa.png", "latex": "\\frac{1}{2}x^{2} + 3x - 5 = 0", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: borrosa"}
+{"id": "fraccion-limpia", "image": "fraccion-limpia.png", "latex": "y = \\frac{x + 1}{x - 2}", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: limpia"}
+{"id": "fraccion-rotada", "image": "fraccion-rotada.png", "latex": "y = \\frac{x + 1}{x - 2}", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: rotada"}
+{"id": "fraccion-bajo_contraste", "image": "fraccion-bajo_contraste.png", "latex": "y = \\frac{x + 1}{x - 2}", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: bajo_contraste"}
+{"id": "fraccion-borrosa", "image": "fraccion-borrosa.png", "latex": "y = \\frac{x + 1}{x - 2}", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: borrosa"}
+{"id": "integral-limpia", "image": "integral-limpia.png", "latex": "\\int_{0}^{1} x^{2}\\,dx = \\frac{1}{3}", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: limpia"}
+{"id": "integral-rotada", "image": "integral-rotada.png", "latex": "\\int_{0}^{1} x^{2}\\,dx = \\frac{1}{3}", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: rotada"}
+{"id": "integral-bajo_contraste", "image": "integral-bajo_contraste.png", "latex": "\\int_{0}^{1} x^{2}\\,dx = \\frac{1}{3}", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: bajo_contraste"}
+{"id": "integral-borrosa", "image": "integral-borrosa.png", "latex": "\\int_{0}^{1} x^{2}\\,dx = \\frac{1}{3}", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: borrosa"}
+{"id": "sistema-limpia", "image": "sistema-limpia.png", "latex": "2x + y = 7, \\quad x - y = 2", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: limpia"}
+{"id": "sistema-rotada", "image": "sistema-rotada.png", "latex": "2x + y = 7, \\quad x - y = 2", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: rotada"}
+{"id": "sistema-bajo_contraste", "image": "sistema-bajo_contraste.png", "latex": "2x + y = 7, \\quad x - y = 2", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: bajo_contraste"}
+{"id": "sistema-borrosa", "image": "sistema-borrosa.png", "latex": "2x + y = 7, \\quad x - y = 2", "source": "sintética (matplotlib mathtext)", "split": "test", "notes": "condición: borrosa"}

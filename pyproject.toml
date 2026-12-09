@@ -1,0 +1,89 @@
+[project]
+name = "foto-latex"
+version = "0.1.0"
+description = "Prototipo local foto → LaTeX con OCR especializado en fórmulas, pensado para computadores de pocos recursos."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+keywords = ["latex", "ocr", "math", "offline", "low-resource"]
+authors = [
+    { name = "Abel Alvarez Bustos", email = "aalvarezb@unal.edu.co" },
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+dependencies = [
+    "fastapi>=0.115",
+    "numpy>=1.26",
+    "pillow>=10.4",
+    "python-multipart>=0.0.9",
+    "uvicorn[standard]>=0.30",
+]
+
+[project.optional-dependencies]
+# Motor por defecto: especializado en fórmulas, viable en CPU.
+pix2tex = ["pix2tex>=0.1.4"]
+# Alternativa más pesada (documentos completos); requiere GPU para ser cómoda.
+texify = ["texify>=0.2.0"]
+
+[project.scripts]
+foto-latex = "foto_latex.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/aalvarezb/foto-latex"
+Repository = "https://github.com/aalvarezb/foto-latex"
+Issues = "https://github.com/aalvarezb/foto-latex/issues"
+
+[build-system]
+requires = ["uv_build>=0.12.2,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27",
+    "matplotlib>=3.9",
+    "pre-commit>=3.7",
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "ty>=0.0.1",
+]
+notebooks = [
+    "ipykernel>=6.29",
+    "nbstripout>=0.7",
+]
+
+[tool.uv.sources]
+# Ruedas CPU de PyTorch: evita descargar ~2 GB de librerías CUDA en equipos sin GPU.
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "C4"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["foto_latex"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ty.src]
+# Los notebooks son borradores de exploración; el código se tipa en src/ y tests/.
+exclude = ["notebooks"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
